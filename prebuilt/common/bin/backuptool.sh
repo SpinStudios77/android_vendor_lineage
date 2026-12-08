@@ -45,13 +45,16 @@ restore_addon_d() {
 check_prereq() {
 
 P=/product
-if [ -L $P ]; then
-   # If symlink, assume no product partition exists, so access via $S(ystem)
+if [ -L $P ] || [ ! -r $P/etc/build.prop ]; then
+   # If symlink, assume no product partition exists, so access via $S(ystem).
+   # Same when /product has no build.prop: recoveries without a /product
+   # mount point (no symlink either) leave it missing on devices whose
+   # product lives in system, which made every addon.d backup bail out.
    P=$S/product
 fi
 
 # If there is no build.prop file the partition is probably empty.
-if [ ! -r $$P/etc/build.prop ] && [ ! -r $S/build.prop ]; then
+if [ ! -r $P/etc/build.prop ] && [ ! -r $S/build.prop ]; then
   echo "Backup/restore is not possible. Partition is probably empty"
   return 1
 fi
